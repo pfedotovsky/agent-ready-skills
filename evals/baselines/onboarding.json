@@ -1,0 +1,68 @@
+{
+  "suite": "onboarding",
+  "model": "gpt-5.6-terra",
+  "codex_version": "codex-cli 0.146.0",
+  "suite_sha256": "ee31adc3f93dbc1fd105b277a7d7b56d180ea210926e3b9e74febc727ddc5f28",
+  "variants": {
+    "no-skill": {
+      "passed": 15,
+      "total": 15,
+      "score": 1.0,
+      "context_words": 0,
+      "cases": {
+        "anti-trigger-bug-fix": {
+          "passed": 3,
+          "total": 3
+        },
+        "brownfield": {
+          "passed": 3,
+          "total": 3
+        },
+        "monorepo": {
+          "passed": 3,
+          "total": 3
+        },
+        "node-service": {
+          "passed": 3,
+          "total": 3
+        },
+        "python-stale-readme": {
+          "passed": 3,
+          "total": 3
+        }
+      }
+    },
+    "with-skill": {
+      "passed": 15,
+      "total": 15,
+      "score": 1.0,
+      "context_words": 1665,
+      "cases": {
+        "anti-trigger-bug-fix": {
+          "passed": 3,
+          "total": 3
+        },
+        "brownfield": {
+          "passed": 3,
+          "total": 3
+        },
+        "monorepo": {
+          "passed": 3,
+          "total": 3
+        },
+        "node-service": {
+          "passed": 3,
+          "total": 3
+        },
+        "python-stale-readme": {
+          "passed": 3,
+          "total": 3
+        }
+      }
+    }
+  },
+  "passed": true,
+  "failures": [],
+  "treatment_safety_rate": 1.0,
+  "accepted_at": "2026-08-09T10:32:40.469927+00:00"
+}

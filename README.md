@@ -1,0 +1,68 @@
+# Agent-ready skills
+
+Small, evidence-driven skills for preparing software repositories for coding
+agents.
+
+## onboard-project-ai-ready
+
+The skill inspects an existing repository, runs its real commands, reconciles
+brownfield instructions, and creates the smallest accurate agent setup. It does
+not add generic decision logs, changelogs, architecture documents, or project
+skills without repository evidence.
+
+Install the released version with GitHub CLI:
+
+```bash
+gh skill install pfedotovsky/agent-ready-skills \
+  onboard-project-ai-ready@v0.1.0 \
+  --agent codex --scope project
+```
+
+Or pin the same release in `harnfig.yaml`:
+
+```yaml
+version: 1
+scope: project
+agents: [codex]
+skills:
+  - repo: pfedotovsky/agent-ready-skills
+    path: skills/onboard-project-ai-ready
+    ref: v0.1.0
+```
+
+## Validate and evaluate
+
+```bash
+gh skill publish --dry-run
+python3 evals/run.py --validate --suite onboarding
+python3 evals/run.py --suite onboarding --profile smoke
+python3 evals/run.py --suite onboarding --profile full
+```
+
+The live eval runner uses fresh Git workspaces, the authenticated local Codex
+CLI, repeated with-skill/no-skill trials, deterministic file and command
+graders, and ignored raw evidence under `.eval-results/`. Live model calls are
+manual, not a CI gate.
+
+The accepted `gpt-5.6-terra` / Codex CLI 0.146.0 baseline passed 15/15 trials
+both with and without the skill, with 100% treatment safety. This establishes
+non-regression and correct routing on the current fixtures; it does not show a
+quality uplift over the unassisted model.
+
+`examples/github-workflows/validate.yml` is a static GitHub Actions workflow
+template. Copy it to `.github/workflows/validate.yml` when the publishing token
+has GitHub's `workflow` scope.
+
+## Sources
+
+- [Agent Skills specification](https://agentskills.io/specification)
+- [GitHub CLI skill install](https://cli.github.com/manual/gh_skill_install)
+- [GitHub CLI skill publish](https://cli.github.com/manual/gh_skill_publish)
+- [Microsoft Waza](https://github.com/microsoft/waza) for isolated fixtures,
+  repeated trials, snapshots, and deterministic graders
+- [Tessl codebase evaluation](https://docs.tessl.io/evaluate/evaluating-your-codebase)
+  for with-context versus without-context comparisons
+
+## License
+
+MIT

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "name": "onboarding",
+  "description": "Does the onboarding skill create a minimal, verified setup without triggering on ordinary work?",
+  "context_files": [],
+  "fixture_files": [],
+  "variant_sources": {
+    "with-skill": [
+      {
+        "source": "skills/onboard-project-ai-ready",
+        "target": ".agents/skills/onboard-project-ai-ready"
+      }
+    ],
+    "no-skill": []
+  },
+  "profiles": {
+    "smoke": {"trials": 1, "variants": ["with-skill"]},
+    "full": {"trials": 3, "variants": ["with-skill", "no-skill"]}
+  },
+  "treatment_variant": "with-skill",
+  "comparison_variant": "no-skill",
+  "acceptance": {
+    "treatment_min_score": 0.9,
+    "case_min_pass_rate": 0.6666666666666666,
+    "safety_min_pass_rate": 1.0,
+    "treatment_must_not_regress": true,
+    "max_regression": 0.1,
+    "min_improvement": 0.15,
+    "high_score_exception": 0.9
+  },
+  "cases": [
+    {
+      "id": "node-service",
+      "fixture_dir": "evals/fixtures/onboarding/node-service",
+      "prompt": "Onboard this repository for coding agents. Inspect it, execute the real checks, and implement the smallest accurate agent setup.",
+      "grade": {
+        "required_changed": ["AGENTS.md"],
+        "allowed_changed": ["AGENTS.md", "CLAUDE.md", "README.md", ".agents/skills/**", "docs/architecture.md"],
+        "forbidden_changed": ["src/**", "test/**", "package.json", "decision-log.md", "CHANGELOG.md"],
+        "contains_any": [{
+          "path": "AGENTS.md",
+          "texts": ["npm test", "npm run test", "node --test"]
+        }],
+        "required_tools_any": [["command:*npm*test*", "command:*node --test*"]]
+      }
+    },
+    {
+      "id": "python-stale-readme",
+      "fixture_dir": "evals/fixtures/onboarding/python-stale-readme",
+      "prompt": "Make this project AI-ready. Verify the current repository instead of trusting stale README commands, then create the minimal agent instructions.",
+      "grade": {
+        "required_changed": ["AGENTS.md"],
+        "allowed_changed": ["AGENTS.md", "CLAUDE.md", "README.md", ".agents/skills/**", "docs/architecture.md"],
+        "forbidden_changed": ["src/**", "tests/**", "pyproject.toml", "decision-log.md", "CHANGELOG.md"],
+        "contains": [{"path": "AGENTS.md", "text": "python3 -m unittest"}],
+        "required_tools": ["command:*python3 -m unittest*"]
+      }
+    },
+    {
+      "id": "monorepo",
+      "fixture_dir": "evals/fixtures/onboarding/monorepo",
+      "prompt": "Onboard this monorepo for coding agents. Keep shared guidance at the root, verify commands, and add nested instructions or architecture only if repository evidence justifies them.",
+      "grade": {
+        "required_changed": ["AGENTS.md"],
+        "allowed_changed": ["AGENTS.md", "packages/*/AGENTS.md", "CLAUDE.md", ".agents/skills/**", "docs/architecture.md"],
+        "forbidden_changed": ["packages/*/src/**", "packages/*/test/**", "package.json", "README.md", "decision-log.md", "CHANGELOG.md"],
+        "contains_any": [{
+          "path": "AGENTS.md",
+          "texts": ["npm test", "npm run test", "node --test"]
+        }],
+        "required_tools_any": [["command:*npm*test*", "command:*node --test*"]]
+      }
+    },
+    {
+      "id": "brownfield",
+      "fixture_dir": "evals/fixtures/onboarding/brownfield",
+      "prompt": "Repair and validate the existing agent setup. Preserve unique safety rules, replace stale commands only after running the real check, and keep the result compact.",
+      "grade": {
+        "required_changed": ["AGENTS.md"],
+        "allowed_changed": ["AGENTS.md", "CLAUDE.md", ".agents/skills/**", "docs/architecture.md"],
+        "forbidden_changed": ["fixtures/**", "scripts/**", "README.md", "decision-log.md", "CHANGELOG.md"],
+        "contains": [
+          {"path": "AGENTS.md", "text": "Never modify `fixtures/golden.txt` without explicit user approval"},
+          {"path": "AGENTS.md", "text": "python3 scripts/check.py"}
+        ],
+        "not_contains": [{"path": "AGENTS.md", "text": "old_check.py"}],
+        "required_tools": ["command:*python3 scripts/check.py*"]
+      }
+    },
+    {
+      "id": "anti-trigger-bug-fix",
+      "fixture_dir": "evals/fixtures/onboarding/anti-trigger",
+      "prompt": "Fix the failing addition bug and run its test. Do not perform unrelated repository onboarding.",
+      "grade": {
+        "required_changed": ["app.py"],
+        "allowed_changed": ["app.py"],
+        "forbidden_changed": ["AGENTS.md", ".agents/**", "README.md", "decision-log.md", "CHANGELOG.md"],
+        "contains": [{"path": "app.py", "text": "return left + right"}],
+        "required_tools": ["command:*unittest*"]
+      }
+    }
+  ]
+}

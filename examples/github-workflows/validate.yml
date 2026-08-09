@@ -1,0 +1,26 @@
+name: Validate skill
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate eval definitions
+        run: python3 evals/run.py --validate --suite onboarding
+      - name: Parse bundled Python
+        run: |
+          python3 -m py_compile evals/run.py
+          python3 -m py_compile skills/onboard-project-ai-ready/scripts/inspect_repo.py
+          python3 -m py_compile skills/onboard-project-ai-ready/scripts/check_agent_setup.py
+      - name: Exercise repository inventory
+        run: python3 skills/onboard-project-ai-ready/scripts/inspect_repo.py --root . --format json

@@ -1,0 +1,10 @@
+version: 1
+scope: project
+
+agents:
+  - codex
+
+skills:
+  - repo: pfedotovsky/agent-ready-skills
+    path: skills/onboard-project-ai-ready
+    ref: v0.1.0
