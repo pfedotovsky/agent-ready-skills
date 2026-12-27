@@ -1,7 +1,7 @@
 # Agent-ready skills
 
-Small, evidence-driven skills for preparing software repositories for coding
-agents.
+Skills for coding agents working in existing repositories. Set up a project
+or prepare a pull request for review.
 
 ## onboard-project-ai-ready
 
@@ -30,6 +30,26 @@ skills:
     ref: v0.1.0
 ```
 
+## prepare-pull-request
+
+[prepare-pull-request](skills/prepare-pull-request/SKILL.md) writes a title
+and description from the full diff. If the last commit fixes a retry counter
+in a PR that adds resumable uploads, the description still explains how to
+resume an interrupted upload and what was tested.
+
+Ask for the text in chat, an edit to an existing PR, or a new PR.
+
+> Update only the description of PR #42. Keep the checklist and explain how
+> uploads resume after a connection drops.
+
+To try the skill before release, run this from the target project. Point the
+command at a local copy of this repository that contains the skill.
+
+```bash
+gh skill install /path/to/agent-ready-skills prepare-pull-request \
+  --from-local --agent codex --scope project
+```
+
 ## Validate and evaluate
 
 ```bash
@@ -39,6 +59,7 @@ python3 evals/run.py --suite onboarding --profile smoke
 python3 evals/run.py --suite onboarding --profile full
 ```
 
+The `onboarding` suite covers only `onboard-project-ai-ready`.
 The live eval runner uses fresh Git workspaces, the authenticated local Codex
 CLI, repeated with-skill/no-skill trials, deterministic file and command
 graders, and ignored raw evidence under `.eval-results/`. Live model calls are
